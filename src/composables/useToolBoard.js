@@ -91,6 +91,7 @@ export function useToolBoard() {
   }
 
   function updateStatus(toolId, status) {
+    if (!isMyTool(toolId)) return;
     const tool = tools.value.find((item) => item.id === toolId);
     if (tool) tool.status = status;
   }

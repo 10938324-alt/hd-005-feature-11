@@ -46,6 +46,12 @@ function handleEdit() {
   }
 }
 
+function handleStatusChange(status) {
+  if (selectedTool.value && isMyTool(selectedTool.value.id)) {
+    updateStatus(selectedTool.value.id, status);
+  }
+}
+
 function handleFormSubmit(payload) {
   if (editingToolId.value) {
     editTool(editingToolId.value, payload);
@@ -107,7 +113,7 @@ function handleCancelEdit() {
       <ToolDetail
         :tool="selectedTool"
         :is-owner="isSelectedToolOwner"
-        @status-change="updateStatus(selectedTool.id, $event)"
+        @status-change="handleStatusChange"
         @review="handleReview"
         @edit="handleEdit"
       />

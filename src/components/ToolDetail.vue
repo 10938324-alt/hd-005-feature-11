@@ -78,7 +78,7 @@ function submitReview(target, review) {
           <h2>{{ tool.name }}</h2>
         </div>
         <div class="detail-actions">
-          <select :value="tool.status" @change="emit('status-change', $event.target.value)">
+          <select :value="tool.status" :disabled="!isOwner" @change="emit('status-change', $event.target.value)">
             <option v-for="status in TOOL_STATUSES" :key="status" :value="status">{{ status }}</option>
           </select>
           <button v-if="isOwner" class="secondary-button" type="button" @click="emit('edit')">编辑</button>
