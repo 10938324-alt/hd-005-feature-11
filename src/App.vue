@@ -1,4 +1,5 @@
 <script setup>
+import { ref, computed } from 'vue';
 import Leaderboard from './components/Leaderboard.vue';
 import ToolDetail from './components/ToolDetail.vue';
 import ToolFilters from './components/ToolFilters.vue';
@@ -16,13 +17,40 @@ const {
   addTool,
   updateStatus,
   addReview,
+  editTool,
   clearFilters,
   restoreDemoData
 } = useToolBoard();
 
+const editingToolId = ref('');
+
+const editingTool = computed(() => {
+  if (!editingToolId.value) return null;
+  return filteredTools.value.find((tool) => tool.id === editingToolId.value) ?? null;
+});
+
 function handleReview(target, review) {
   if (!selectedTool.value) return;
   addReview(selectedTool.value.id, target, review);
+}
+
+function handleEdit() {
+  if (selectedTool.value) {
+    editingToolId.value = selectedTool.value.id;
+  }
+}
+
+function handleFormSubmit(payload) {
+  if (editingToolId.value) {
+    editTool(editingToolId.value, payload);
+    editingToolId.value = '';
+  } else {
+    addTool(payload);
+  }
+}
+
+function handleCancelEdit() {
+  editingToolId.value = '';
 }
 </script>
 
@@ -57,7 +85,11 @@ function handleReview(target, review) {
 
     <section class="workspace">
       <div class="left-column">
-        <ToolForm @submit="addTool" />
+        <ToolForm
+          :tool="editingTool"
+          @submit="handleFormSubmit"
+          @cancel="handleCancelEdit"
+        />
         <Leaderboard :items="leaderboard" />
       </div>
 
@@ -70,6 +102,7 @@ function handleReview(target, review) {
         :tool="selectedTool"
         @status-change="updateStatus(selectedTool.id, $event)"
         @review="handleReview"
+        @edit="handleEdit"
       />
     </section>
   </main>

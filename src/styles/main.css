@@ -192,6 +192,18 @@ textarea:focus {
   background: #fbfdfb;
 }
 
+.locked-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a39a;
+}
+
+.form-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
 .primary-button,
 .secondary-button,
 .ghost-button {
@@ -344,6 +356,15 @@ textarea:focus {
   align-items: start;
 }
 
+.detail-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.detail-actions select {
+  width: 100%;
+}
+
 .detail-title p,
 .detail-title h2 {
   margin: 0;
@@ -451,6 +472,89 @@ dd {
   grid-template-columns: 34px 1fr auto;
   gap: 10px;
   align-items: center;
+}
+
+.edit-history-section {
+  border-top: 1px solid #e1e8e3;
+  padding-top: 16px;
+}
+
+.edit-history-section h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.edit-history-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.edit-record {
+  border: 1px solid #e1e8e3;
+  border-radius: 6px;
+  padding: 12px;
+  background: #f8faf8;
+}
+
+.edit-record header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.edit-record header strong {
+  color: #24463c;
+}
+
+.edit-record header span {
+  color: #65756c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.edit-record ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.edit-record li {
+  display: grid;
+  grid-template-columns: 90px 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.change-field {
+  font-weight: 700;
+  color: #3e6d64;
+}
+
+.change-old {
+  color: #7c4b4b;
+  text-decoration: line-through;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.change-arrow {
+  color: #c06f2f;
+  font-weight: 700;
+}
+
+.change-new {
+  color: #24463c;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rank {

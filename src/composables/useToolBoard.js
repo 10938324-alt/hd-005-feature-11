@@ -112,6 +112,40 @@ export function useToolBoard() {
     }
   }
 
+  const EDITABLE_FIELDS = ['name', 'location', 'contact', 'availability', 'photo', 'pricing', 'condition', 'ownerName'];
+
+  function editTool(toolId, payload) {
+    const tool = tools.value.find((item) => item.id === toolId);
+    if (!tool) return;
+
+    const changes = [];
+    for (const field of EDITABLE_FIELDS) {
+      if (field in payload && tool[field] !== payload[field]) {
+        changes.push({
+          field,
+          oldValue: tool[field],
+          newValue: payload[field]
+        });
+      }
+    }
+
+    if (!changes.length) return;
+
+    if (!tool.editHistory) {
+      tool.editHistory = [];
+    }
+
+    tool.editHistory.unshift({
+      id: createId('edit'),
+      editedAt: new Date().toISOString(),
+      changes
+    });
+
+    for (const change of changes) {
+      tool[change.field] = change.newValue;
+    }
+  }
+
   function clearFilters() {
     filters.value = { ...defaultFilters };
   }
@@ -133,6 +167,7 @@ export function useToolBoard() {
     addTool,
     updateStatus,
     addReview,
+    editTool,
     clearFilters,
     restoreDemoData
   };

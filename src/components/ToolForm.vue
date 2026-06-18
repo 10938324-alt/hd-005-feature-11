@@ -1,8 +1,15 @@
 <script setup>
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { TOOL_CATEGORIES, TOOL_CONDITIONS, TOOL_STATUSES } from '../constants/toolOptions';
 
-const emit = defineEmits(['submit']);
+const props = defineProps({
+  tool: {
+    type: Object,
+    default: null
+  }
+});
+
+const emit = defineEmits(['submit', 'cancel']);
 
 const emptyForm = {
   name: '',
@@ -20,10 +27,36 @@ const emptyForm = {
 const form = reactive({ ...emptyForm });
 const photoName = ref('');
 
+const isEditMode = computed(() => !!props.tool);
+
 function resetForm() {
-  Object.assign(form, emptyForm);
-  photoName.value = '';
+  if (props.tool) {
+    Object.assign(form, {
+      name: props.tool.name,
+      category: props.tool.category,
+      condition: props.tool.condition,
+      location: props.tool.location,
+      pricing: props.tool.pricing,
+      availability: props.tool.availability,
+      contact: props.tool.contact,
+      ownerName: props.tool.ownerName,
+      photo: props.tool.photo || '',
+      status: props.tool.status
+    });
+    photoName.value = props.tool.photo ? '已设置' : '';
+  } else {
+    Object.assign(form, emptyForm);
+    photoName.value = '';
+  }
 }
+
+watch(
+  () => props.tool,
+  () => {
+    resetForm();
+  },
+  { immediate: true }
+);
 
 function handlePhoto(event) {
   const file = event.target.files?.[0];
@@ -51,15 +84,21 @@ function submitForm() {
     pricing: form.pricing.trim() || '免费借用',
     availability: form.availability.trim() || '可协商'
   });
-  resetForm();
+  if (!isEditMode.value) {
+    resetForm();
+  }
+}
+
+function cancelEdit() {
+  emit('cancel');
 }
 </script>
 
 <template>
   <form class="panel tool-form" @submit.prevent="submitForm">
     <div class="section-heading">
-      <p>发布共享</p>
-      <h2>登记闲置工具</h2>
+      <p>{{ isEditMode ? '编辑工具' : '发布共享' }}</p>
+      <h2>{{ isEditMode ? '修改工具信息' : '登记闲置工具' }}</h2>
     </div>
 
     <label>
@@ -70,9 +109,10 @@ function submitForm() {
     <div class="form-grid">
       <label>
         类别
-        <select v-model="form.category">
+        <select v-model="form.category" :disabled="isEditMode">
           <option v-for="category in TOOL_CATEGORIES" :key="category" :value="category">{{ category }}</option>
         </select>
+        <small v-if="isEditMode" class="locked-hint">类别不可修改</small>
       </label>
       <label>
         新旧程度
@@ -123,6 +163,10 @@ function submitForm() {
       </label>
     </div>
 
-    <button class="primary-button" type="submit">发布工具</button>
+    <div v-if="isEditMode" class="form-actions">
+      <button class="primary-button" type="submit">保存修改</button>
+      <button class="ghost-button" type="button" @click="cancelEdit">取消</button>
+    </div>
+    <button v-else class="primary-button" type="submit">发布工具</button>
   </form>
 </template>
