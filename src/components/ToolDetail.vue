@@ -8,6 +8,10 @@ const props = defineProps({
   tool: {
     type: Object,
     default: null
+  },
+  isOwner: {
+    type: Boolean,
+    default: false
   }
 });
 
@@ -77,7 +81,7 @@ function submitReview(target, review) {
           <select :value="tool.status" @change="emit('status-change', $event.target.value)">
             <option v-for="status in TOOL_STATUSES" :key="status" :value="status">{{ status }}</option>
           </select>
-          <button class="secondary-button" type="button" @click="emit('edit')">编辑</button>
+          <button v-if="isOwner" class="secondary-button" type="button" @click="emit('edit')">编辑</button>
         </div>
       </div>
 

@@ -19,7 +19,8 @@ const {
   addReview,
   editTool,
   clearFilters,
-  restoreDemoData
+  restoreDemoData,
+  isMyTool
 } = useToolBoard();
 
 const editingToolId = ref('');
@@ -29,13 +30,18 @@ const editingTool = computed(() => {
   return filteredTools.value.find((tool) => tool.id === editingToolId.value) ?? null;
 });
 
+const isSelectedToolOwner = computed(() => {
+  if (!selectedTool.value) return false;
+  return isMyTool(selectedTool.value.id);
+});
+
 function handleReview(target, review) {
   if (!selectedTool.value) return;
   addReview(selectedTool.value.id, target, review);
 }
 
 function handleEdit() {
-  if (selectedTool.value) {
+  if (selectedTool.value && isMyTool(selectedTool.value.id)) {
     editingToolId.value = selectedTool.value.id;
   }
 }
@@ -100,6 +106,7 @@ function handleCancelEdit() {
 
       <ToolDetail
         :tool="selectedTool"
+        :is-owner="isSelectedToolOwner"
         @status-change="updateStatus(selectedTool.id, $event)"
         @review="handleReview"
         @edit="handleEdit"

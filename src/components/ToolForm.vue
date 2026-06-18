@@ -116,9 +116,10 @@ function cancelEdit() {
       </label>
       <label>
         新旧程度
-        <select v-model="form.condition">
+        <select v-model="form.condition" :disabled="isEditMode">
           <option v-for="condition in TOOL_CONDITIONS" :key="condition" :value="condition">{{ condition }}</option>
         </select>
+        <small v-if="isEditMode" class="locked-hint">不可修改</small>
       </label>
     </div>
 
@@ -130,7 +131,8 @@ function cancelEdit() {
     <div class="form-grid">
       <label>
         押金或租金
-        <input v-model="form.pricing" placeholder="免费借用/押金50元/日租10元" />
+        <input v-model="form.pricing" :disabled="isEditMode" placeholder="免费借用/押金50元/日租10元" />
+        <small v-if="isEditMode" class="locked-hint">不可修改</small>
       </label>
       <label>
         可借用时段
@@ -141,7 +143,8 @@ function cancelEdit() {
     <div class="form-grid">
       <label>
         联系人
-        <input v-model="form.ownerName" required placeholder="姓名或昵称" />
+        <input v-model="form.ownerName" :disabled="isEditMode" required placeholder="姓名或昵称" />
+        <small v-if="isEditMode" class="locked-hint">不可修改</small>
       </label>
       <label>
         联系方式
@@ -152,9 +155,10 @@ function cancelEdit() {
     <div class="form-grid">
       <label>
         状态
-        <select v-model="form.status">
+        <select v-model="form.status" :disabled="isEditMode">
           <option v-for="status in TOOL_STATUSES" :key="status" :value="status">{{ status }}</option>
         </select>
+        <small v-if="isEditMode" class="locked-hint">不可修改</small>
       </label>
       <label class="file-field">
         工具照片

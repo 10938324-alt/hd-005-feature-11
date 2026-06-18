@@ -87,6 +87,7 @@ export function useToolBoard() {
     };
     tools.value = [tool, ...tools.value];
     selectedToolId.value = tool.id;
+    markAsMyTool(tool.id);
   }
 
   function updateStatus(toolId, status) {
@@ -112,7 +113,7 @@ export function useToolBoard() {
     }
   }
 
-  const EDITABLE_FIELDS = ['name', 'location', 'contact', 'availability', 'photo', 'pricing', 'condition', 'ownerName'];
+  const EDITABLE_FIELDS = ['name', 'location', 'contact', 'availability', 'photo'];
 
   function editTool(toolId, payload) {
     const tool = tools.value.find((item) => item.id === toolId);
@@ -146,6 +147,37 @@ export function useToolBoard() {
     }
   }
 
+  const myToolIds = ref(loadMyToolIds());
+
+  function loadMyToolIds() {
+    try {
+      const raw = localStorage.getItem('my_tool_ids');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveMyToolIds() {
+    try {
+      localStorage.setItem('my_tool_ids', JSON.stringify(myToolIds.value));
+    } catch {
+      // ignore
+    }
+  }
+
+  watch(myToolIds, saveMyToolIds, { deep: true });
+
+  function isMyTool(toolId) {
+    return myToolIds.value.includes(toolId);
+  }
+
+  function markAsMyTool(toolId) {
+    if (!myToolIds.value.includes(toolId)) {
+      myToolIds.value.push(toolId);
+    }
+  }
+
   function clearFilters() {
     filters.value = { ...defaultFilters };
   }
@@ -153,6 +185,10 @@ export function useToolBoard() {
   function restoreDemoData() {
     tools.value = resetTools();
     selectedToolId.value = tools.value[0]?.id ?? '';
+    myToolIds.value = [];
+    if (tools.value[0]) {
+      markAsMyTool(tools.value[0].id);
+    }
     clearFilters();
   }
 
@@ -169,6 +205,9 @@ export function useToolBoard() {
     addReview,
     editTool,
     clearFilters,
-    restoreDemoData
+    restoreDemoData,
+    isMyTool,
+    markAsMyTool,
+    myToolIds
   };
 }
